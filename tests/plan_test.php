@@ -218,6 +218,44 @@ final class plan_test extends \advanced_testcase {
         $this->assertSame(1, $DB->count_records('event', ['courseid' => $this->course->id]));
     }
 
+    public function test_text_line_as_own_event(): void {
+        global $DB;
+        $plan = $this->make_plan();
+        $plan->add_item('2027-01-05', $this->cm['CFA Section 1.1']);
+        $note = $plan->add_item('2027-01-06', 0, 'Field trip: no class');
+        $plan->update_item($note->id, ['ownevent' => 1]);
+        $publisher = new publisher($plan);
+        // The line is not in the week summary, it is its own event on its day.
+        $this->assertNotContains([0, 'Field trip: no class'], $publisher->week_lines(1));
+        $counts = $publisher->publish();
+        $this->assertSame(2, $counts['created']);
+        $ev = $DB->get_record_select(
+            'event',
+            'courseid = ? AND ' . $DB->sql_compare_text('name') . ' = ?',
+            [$this->course->id, 'Field trip: no class']
+        );
+        $this->assertSame('course', $ev->eventtype);
+        $this->assertSame('2027-01-06', \core_date::strftime('%Y-%m-%d', (int)$ev->timestart, \core_date::get_server_timezone()));
+        $this->assertSame(
+            ['created' => 0, 'updated' => 0, 'deleted' => 0, 'unchanged' => 2, 'dates' => 0],
+            (new publisher($plan))->publish()
+        );
+
+        // Moving the line moves the event; switching the option off deletes it and puts the line back in the summary.
+        $plan->update_item($note->id, ['day' => '2027-01-07']);
+        $this->assertSame(1, (new publisher($plan))->publish()['updated']);
+        $plan->update_item($note->id, ['ownevent' => 0]);
+        $counts = (new publisher($plan))->publish();
+        $this->assertSame(1, $counts['deleted']);
+        $this->assertSame(1, $counts['updated']);
+        $this->assertContains([0, 'Field trip: no class'], (new publisher($plan))->week_lines(1));
+        $this->assertFalse($DB->record_exists('event', ['id' => $ev->id]));
+
+        // Activities never become own events.
+        $state = \local_termplanner\local\state::build($plan);
+        $this->assertFalse(array_column($state['items'], 'ownevent', 'id')[$note->id]);
+    }
+
     public function test_publish_to_groups(): void {
         global $DB;
         $plan = $this->make_plan();

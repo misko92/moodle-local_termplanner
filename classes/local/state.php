@@ -53,6 +53,7 @@ class state {
                 'short' => $act->short ?? '',
                 'section' => $act->sectionname ?? '',
                 'text' => (string)$it->text,
+                'ownevent' => !$it->cmid && !empty($it->ownevent),
                 'level' => (int)$it->level,
                 'closes' => $it->closesday,
                 'check' => $it->checkday,

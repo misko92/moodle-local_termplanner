@@ -280,7 +280,7 @@ class plan {
         $item = (object)[
             'planid' => $this->record->id, 'day' => $day, 'sortorder' => $max, 'cmid' => $cmid,
             'text' => $cmid ? null : $text, 'level' => max(0, min(3, $level)), 'closesday' => null, 'checkday' => null,
-            'dueday' => null, 'opentime' => null, 'closetime' => null,
+            'dueday' => null, 'opentime' => null, 'closetime' => null, 'ownevent' => 0,
         ];
         if ($cmid && $this->record->labevents && ($this->activities()[$cmid]->kind ?? '') === 'lab') {
             [$item->closesday, $item->checkday] = $this->default_deadlines($day, $this->labs_due_week_after($day));
@@ -340,7 +340,7 @@ class plan {
      * Change an item's fields.
      *
      * @param int $itemid
-     * @param array $fields day, level, text, closesday, checkday, dueday, opentime, closetime
+     * @param array $fields day, level, text, closesday, checkday, dueday, opentime, closetime, ownevent
      */
     public function update_item(int $itemid, array $fields): void {
         global $DB;
@@ -349,7 +349,7 @@ class plan {
             return;
         }
         $update = ['id' => $itemid];
-        foreach (['day', 'level', 'text', 'closesday', 'checkday', 'dueday', 'opentime', 'closetime'] as $f) {
+        foreach (['day', 'level', 'text', 'closesday', 'checkday', 'dueday', 'opentime', 'closetime', 'ownevent'] as $f) {
             if (array_key_exists($f, $fields) && $fields[$f] != $item->$f) {
                 $update[$f] = $fields[$f];
             }
@@ -492,7 +492,7 @@ class plan {
             $id = $DB->insert_record('local_termplanner_item', ['planid' => $this->record->id, 'day' => $day,
                 'sortorder' => $sort[$day], 'cmid' => $it->cmid, 'text' => $it->text, 'level' => $it->level,
                 'closesday' => null, 'checkday' => null, 'dueday' => $due, 'opentime' => $it->opentime,
-                'closetime' => $it->closetime]);
+                'closetime' => $it->closetime, 'ownevent' => (int)($it->ownevent ?? 0)]);
             if ($it->cmid && $this->record->labevents && (($this->activities()[$it->cmid]->kind ?? '') === 'lab')) {
                 $labs[$id] = [$day, $it->closesday === null && $it->checkday !== null];
             }

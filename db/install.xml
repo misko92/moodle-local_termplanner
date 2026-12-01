@@ -70,6 +70,7 @@
         <FIELD NAME="dueday" TYPE="char" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Assignments: due day, set as the due date on publish"/>
         <FIELD NAME="opentime" TYPE="char" LENGTH="5" NOTNULL="false" SEQUENCE="false" COMMENT="Quizzes: HH:MM the quiz opens on the item's day"/>
         <FIELD NAME="closetime" TYPE="char" LENGTH="5" NOTNULL="false" SEQUENCE="false" COMMENT="Quizzes: HH:MM the quiz closes on the item's day"/>
+        <FIELD NAME="ownevent" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Text lines: 1 = own calendar event on the item's day, not in the week summary"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -81,7 +82,7 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="planid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="eventid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
-        <FIELD NAME="eventkey" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="week:N, closes:ITEMID or check:ITEMID, plus :gGROUPID"/>
+        <FIELD NAME="eventkey" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="week:N, closes:ITEMID, check:ITEMID or note:ITEMID, plus :gGROUPID"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

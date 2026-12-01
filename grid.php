@@ -49,7 +49,7 @@ $keys = ['week', 'schooldays', 'weekbreak', 'day_mon', 'day_tue', 'day_wed', 'da
     'grid_activity', 'grid_addto', 'grid_checkoff', 'grid_confirmdelete', 'grid_earlier', 'grid_hint', 'grid_lastday',
     'grid_later', 'grid_movehere', 'grid_nextweek', 'grid_noweekitems', 'grid_ortext', 'grid_saved', 'grid_shift',
     'grid_shiftdays', 'grid_shiftearlier', 'grid_shiftlater', 'dueday', 'grid_due', 'quizopen', 'quizclose', 'grid_search',
-    'grid_matches'];
+    'grid_matches', 'ownevent', 'ownevent_chip'];
 $strings = [];
 foreach ($keys as $k) {
     $strings[$k] = get_string($k, 'local_termplanner');

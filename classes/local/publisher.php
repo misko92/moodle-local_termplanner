@@ -29,7 +29,7 @@ use stdClass;
 /**
  * Builds the week events and lab deadline events of a plan and keeps the calendar in step with it.
  *
- * Every event the plan creates is recorded with a key (week:N, closes:ITEM, check:ITEM, plus :gGROUP),
+ * Every event the plan creates is recorded with a key (week:N, closes:ITEM, check:ITEM, note:ITEM, plus :gGROUP),
  * so publishing again updates those events in place, creates missing ones and deletes ones no longer needed.
  * Events the plan did not create are never touched.
  */
@@ -164,7 +164,8 @@ class publisher {
         foreach ($items as $it) {
             $lvl = (int)$it->level + $offset;
             $act = $it->cmid ? ($acts[$it->cmid] ?? null) : null;
-            if ($it->cmid && !$act) {
+            if (($it->cmid && !$act) || (!$it->cmid && !empty($it->ownevent))) {
+                // Missing activities are dropped; text lines with their own event are not part of the summary.
                 continue;
             }
             if ($act && $act->kind === 'cfa') {
@@ -327,6 +328,15 @@ class publisher {
             $base['week:' . $w['number']] = $e;
         }
         foreach ($plan->items as $it) {
+            if (!$it->cmid && !empty($it->ownevent) && trim((string)$it->text) !== '') {
+                // A text line that is its own event: on its day, named after the line (full text kept if shortened).
+                $text = trim((string)$it->text);
+                $name = \core_text::strlen($text) > 250 ? \core_text::substr($text, 0, 249) . '…' : $text;
+                $base['note:' . $it->id] = (object)['name' => $name,
+                    'description' => $name === $text ? '' : '<p>' . s($text) . '</p>',
+                    'timestart' => self::time($it->day, 0, 0), 'timeduration' => 0];
+                continue;
+            }
             $act = $it->cmid ? ($acts[$it->cmid] ?? null) : null;
             if (!$act || $act->kind !== 'lab' || empty($plan->record->labevents)) {
                 continue;

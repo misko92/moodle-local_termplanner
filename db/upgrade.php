@@ -69,5 +69,15 @@ function xmldb_local_termplanner_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112900, 'local', 'termplanner');
     }
 
+    if ($oldversion < 2026120100) {
+        // A text line can be its own calendar event on its day instead of a line in the week summary.
+        $table = new xmldb_table('local_termplanner_item');
+        $field = new xmldb_field('ownevent', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'closetime');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026120100, 'local', 'termplanner');
+    }
+
     return true;
 }

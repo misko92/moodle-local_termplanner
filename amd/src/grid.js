@@ -123,7 +123,7 @@ const dayInfo = day => state.weeks.flatMap(w => w.days).find(d => d.day === day)
  */
 const chipLabel = it => {
     if (it.kind === 'text') {
-        return it.text;
+        return it.ownevent ? '📅 ' + it.text : it.text;
     }
     const m = it.short.match(/^CFA Section (.+)$/i);
     if (m) {
@@ -166,7 +166,8 @@ const chip = (it, mode = 'item') => {
         'class': `tp-chip tp-${isItem ? it.kind : 'dl tp-dl-' + mode}${it.flagged && isItem ? ' tp-bad' : ''}`
             + (sel && sel.type === 'item' && sel.id === it.id ? ' tp-sel' : ''),
         'draggable': 'true',
-        'title': isItem ? fullName(it) : ({closes: s('closesday'), check: s('checkday'), due: s('dueday')})[mode] + ': ' + it.name,
+        'title': isItem ? (it.ownevent ? s('ownevent_chip') + ': ' : '') + fullName(it)
+            : ({closes: s('closesday'), check: s('checkday'), due: s('dueday')})[mode] + ': ' + it.name,
         'data-item': isItem ? it.id : null,
         'style': isItem && it.level ? `margin-left:${it.level * 10}px` : null,
         'text': label,
@@ -395,6 +396,11 @@ const renderItemPanel = (box, it) => {
         kids.push(field(s('textline'), el('input', {'type': 'text', 'class': 'form-control form-control-sm', 'value': it.text,
             'aria-label': s('textline'),
             'on': {change: e => update([{op: 'set', itemid: it.id, field: 'text', value: e.target.value}])}})));
+        const box = el('input', {'type': 'checkbox', 'class': 'form-check-input', 'id': 'tp-ownevent-' + it.id,
+            'checked': it.ownevent,
+            'on': {change: e => update([{op: 'set', itemid: it.id, field: 'ownevent', value: e.target.checked ? '1' : '0'}])}});
+        kids.push(el('div', {'class': 'form-check mb-2'}, [box,
+            el('label', {'class': 'form-check-label small', 'for': 'tp-ownevent-' + it.id, text: s('ownevent')})]));
     }
     if (it.modname === 'assign') {
         const due = dateInput(it.due, v => update([{op: 'set', itemid: it.id, field: 'due', value: v}]), s('dueday'), true);

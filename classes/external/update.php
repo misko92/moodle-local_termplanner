@@ -35,7 +35,7 @@ use local_termplanner\local\state;
 /**
  * Applies a list of changes to a plan and returns its new state.
  *
- * Operations: move (itemid, day, before), set (itemid, field = day|level|text|closes|check|due|opentime|closetime,
+ * Operations: move (itemid, day, before), set (itemid, field = day|level|text|ownevent|closes|check|due|opentime|closetime,
  * value), delete (itemid),
  * add (day, cmid or text, level), reset (itemid: usual lab deadlines), shift (day, n: everything from that day on).
  */
@@ -96,6 +96,8 @@ class update extends external_api {
                         $plan->update_item($o['itemid'], ['level' => max(0, min(3, (int)$v))]);
                     } else if ($o['field'] === 'text' && !$plan->items[$o['itemid']]->cmid) {
                         $plan->update_item($o['itemid'], ['text' => $v]);
+                    } else if ($o['field'] === 'ownevent' && !$plan->items[$o['itemid']]->cmid) {
+                        $plan->update_item($o['itemid'], ['ownevent' => $v === '1' ? 1 : 0]);
                     } else if ($o['field'] === 'day' && $inside($v)) {
                         $plan->update_item($o['itemid'], ['day' => $v]);
                     } else if (in_array($o['field'], ['closes', 'check'], true) && ($v === '' || $inside($v))) {
