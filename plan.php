@@ -183,7 +183,7 @@ if (data_submitted() && confirm_sesskey()) {
         redirect(new moodle_url($url, ['action' => 'publish']));
     }
     if ($errors) {
-        \core\notification::warning(get_string('invaliddate', 'error') . ': ' . implode(', ', $errors));
+        \core\notification::warning(get_string('invaliddate', 'local_termplanner') . ': ' . implode(', ', $errors));
     }
     redirect(new moodle_url($url, [], $anchor ?: null));
 }

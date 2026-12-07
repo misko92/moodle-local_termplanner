@@ -106,6 +106,20 @@ class schoolcal {
     }
 
     /**
+     * Turn a typed day into YYYY-MM-DD, also accepting a month or day without its leading zero (2027-1-5).
+     *
+     * @param string $day the typed day
+     * @return string|null the day as YYYY-MM-DD, or null when it is not a real date
+     */
+    public static function normalise_day(string $day): ?string {
+        if (!preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', trim($day), $m)) {
+            return null;
+        }
+        $norm = sprintf('%04d-%02d-%02d', (int)$m[1], (int)$m[2], (int)$m[3]);
+        return self::valid_day($norm) ? $norm : null;
+    }
+
+    /**
      * Short label for a day, e.g. "Wed 12/9" (Spanish: "mié 9/12").
      *
      * @param string $day YYYY-MM-DD

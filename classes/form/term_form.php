@@ -61,6 +61,20 @@ class term_form extends \moodleform {
     }
 
     /**
+     * Form data with both days as YYYY-MM-DD.
+     *
+     * @return \stdClass|null
+     */
+    public function get_data() {
+        $data = parent::get_data();
+        if ($data) {
+            $data->startday = schoolcal::normalise_day($data->startday);
+            $data->endday = schoolcal::normalise_day($data->endday);
+        }
+        return $data;
+    }
+
+    /**
      * Validate days and special-day lines.
      *
      * @param array $data
@@ -69,13 +83,15 @@ class term_form extends \moodleform {
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
+        $days = [];
         foreach (['startday', 'endday'] as $f) {
-            if (!schoolcal::valid_day($data[$f])) {
-                $errors[$f] = get_string('invaliddate', 'error');
+            $days[$f] = schoolcal::normalise_day($data[$f] ?? '');
+            if ($days[$f] === null) {
+                $errors[$f] = get_string('invaliddate', 'local_termplanner');
             }
         }
-        if (empty($errors) && $data['endday'] < $data['startday']) {
-            $errors['endday'] = get_string('invaliddate', 'error');
+        if (empty($errors) && $days['endday'] < $days['startday']) {
+            $errors['endday'] = get_string('endbeforestart', 'local_termplanner');
         }
         [, $lineerrors] = schoolcal::parse_special($data['special'] ?? '');
         if ($lineerrors) {

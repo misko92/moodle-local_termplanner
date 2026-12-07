@@ -51,6 +51,16 @@ final class schoolcal_test extends \advanced_testcase {
         $this->assertSame('2026-12-23..2027-01-01 | noschool | Winter break', schoolcal::format_special($days));
     }
 
+    public function test_normalise_day(): void {
+        $this->assertSame('2027-01-01', schoolcal::normalise_day('2027-01-01'));
+        // Missing leading zeros (Moodle's Behat date helper writes 2027-01-1) are padded.
+        $this->assertSame('2027-01-01', schoolcal::normalise_day('2027-1-1'));
+        $this->assertSame('2026-12-07', schoolcal::normalise_day(' 2026-12-7 '));
+        $this->assertNull(schoolcal::normalise_day('2027-02-30'));
+        $this->assertNull(schoolcal::normalise_day('12/7/2026'));
+        $this->assertNull(schoolcal::normalise_day(''));
+    }
+
     public function test_weeks(): void {
         $cal = $this->tri2();
         $weeks = $cal->weeks();
